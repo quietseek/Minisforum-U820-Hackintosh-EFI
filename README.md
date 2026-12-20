@@ -14,22 +14,21 @@
 
 ## 实机截图
 
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <img src="docs/images/about.png" alt="关于本机 - macOS Tahoe 26.7.4" />
-      <br /><sub>关于本机（macOS Tahoe 26.7.4 / Iris Plus 655）</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/images/wifi.png" alt="原生 Wi-Fi 6" />
-      <br /><sub>原生 Wi-Fi 6（AirportItlwm 2.4.0，已连接）</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="docs/images/bluetooth.png" alt="蓝牙与音频输出" />
-      <br /><sub>蓝牙与 A2DP 音频（Eric-BlueToolFixup 2.8.1）</sub>
-    </td>
-  </tr>
-</table>
+### 桌面全屏与关于本机
+
+![桌面全屏与关于本机 - macOS Tahoe 26.7.4](docs/images/desktop-about.png)
+
+### 关于本机（详细信息）
+
+![关于本机 - macOS Tahoe 26.7.4](docs/images/about.png)
+
+### 原生 Wi-Fi 6（`AirportItlwm 2.4.0`）
+
+![原生 Wi-Fi 6](docs/images/wifi.png)
+
+### 蓝牙与 A2DP 音频（`Eric-BlueToolFixup 2.8.1`）
+
+![蓝牙与音频输出](docs/images/bluetooth.png)
 
 ---
 
@@ -45,52 +44,7 @@
 | **无线网卡 (`en2`)** | Intel Wi-Fi 6 AX200 (`8086:2723`) | 原生 Wi-Fi 6 (`802.11ax`)，无需 HeliPort |
 | **蓝牙** | Intel AX200 USB 蓝牙 (`8087:0029`, `HS06` 内置映射) | 蓝牙开关、连接、A2DP 音频输出正常 |
 | **USB 端口** | 全端口已通过 `USBToolBox` + `UTBMap` 定制 | 蓝牙端口已设为 `Internal (255)` |
-| **音频** | 板载声卡 (`alcid=82`) / HDMI / 蓝牙音频 | 蓝牙 A2DP / 数字音频正常（见下方说明） |
-
----
-
-## 工作状态与已知注意事项
-
-### 正常工作
-- **macOS Tahoe 26.7.4 (`25G429`)** 启动、日常运行及官方 OTA 增量更新（通过 `RestrictEvents` + `revpatch=sbvmm`）。
-- **原生 Wi-Fi 6**：使用 `AirportItlwm.kext`（`laobamac/itlwm` v2.4.0-alpha）直连系统原生 `IO80211Family` / `IOSkywalkFamily` 无线栈，支持右上角原生菜单栏扫描与连接，已通过 `itlwm_he=1` 启用 `802.11ax`（Wi-Fi 6）。
-- **蓝牙与音频**：使用 `IntelBluetoothFirmware 2.5.0` + `Eric-BlueToolFixup 2.8.1`（修复 macOS 26 Tahoe 蓝牙音箱/耳机连接后无声问题）。
-- **双网口**：Realtek 千兆网口与 Intel I225-V 2.5G 网口均正常驱动。
-- **Windows 双系统友好**：已配置 `CustomSMBIOSGuid = true`、`UpdateSMBIOSMode = Custom`，避免 OpenCore 引导 Windows 时污染 SMBIOS 导致 PIN / 激活异常。
-
-### 重要注意事项
-1. **原生 Wi-Fi 仅支持 macOS Tahoe 26.4 及以上版本（`MinKernel: 25.4.0`）**：
-   - Apple 在 macOS 26.4 修改了 `IO80211Controller` 的内核虚表（vtable）布局，本仓库内置的 `AirportItlwm.kext`（v2.4.0-alpha）针对 **26.4+** 编译。
-   - 如果你当前停留在 **macOS 26.0–26.3**，请先通过有线网升级到 **26.7.4+**，或者临时改用 `itlwm.kext` + `HeliPort.app`。
-2. **不要同时启用 `IntelBTPatcher.kext`**：
-   - `Eric-BlueToolFixup 2.8.1` 已内置 Tahoe 蓝牙修复逻辑，与其上游 README 要求一致，不可再叠加 `IntelBTPatcher.kext`。
-3. **关于 `AppleALC` 与模拟音频**：
-   - macOS 26 Tahoe 已移除系统原生 `AppleHDA.kext`，蓝牙音频、USB 声卡、HDMI/DP 音频可直接正常使用；如需 3.5mm 模拟音频口，请参考社区最新的 Tahoe 音频补丁方案（如 `SimpleHDA`）。
-4. **无线特性限制**：
-   - `AirportItlwm` 2.4.0 支持 WPA2-Personal 和 WPA2/WPA3 过渡模式，暂不支持纯 WPA3-Only 与隔空投送（AirDrop / AWDL）。
-
----
-
-## 核心组件与 Kext 清单
-
-| 组件 | 版本 | 作用 / 来源 |
-| --- | --- | --- |
-| **OpenCore** | `1.0.8` | 引导加载程序 |
-| `Lilu.kext` | `1.7.2` | 核心内核补丁引擎 |
-| `VirtualSMC.kext` | `1.3.8` | SMC 模拟（含 `SMCProcessor` / `SMCSuperIO`） |
-| `WhateverGreen.kext` | `1.7.1` | Intel 核显驱动补丁 |
-| `AirportItlwm.kext` | `2.4.0` (`7204c69`) | Intel AX200 原生 Wi-Fi 6（[laobamac/itlwm](https://github.com/laobamac/itlwm)，Tahoe 26.4+） |
-| `IntelBluetoothFirmware.kext` | `2.5.0` | Intel 蓝牙固件加载 |
-| `BlueToolFixup.kext` | `2.8.1` | Tahoe 蓝牙协议栈与 A2DP 音频修复（[Ersiter/Eric-BlueToolFixup](https://github.com/Ersiter/Eric-BlueToolFixup)） |
-| `AppleIGC.kext` | `1.8` | Intel I225-V 2.5G 网卡驱动 |
-| `RealtekRTL8111.kext` | `2.4.2` | Realtek RTL8111 千兆网卡驱动 |
-| `USBToolBox.kext` + `UTBMap.kext` | `1.2.0` / `1.1` | Minisforum U820 USB 端口定制 |
-| `XHCI-unsupported.kext` | `0.9.2` | USB 控制器兼容 |
-| `AMFIPass.kext` | `1.4.1` | AMFI 校验补丁 |
-| `RestrictEvents.kext` | `1.1.7` | 配合 `revpatch=sbvmm` 解锁 OTA 系统更新 |
-| `NVMeFix.kext` | `1.1.4` | NVMe 电源管理优化 |
-| `ECEnabler.kext` | `1.0.6` | 嵌入式控制器支持 |
-| `AppleALC.kext` | `1.9.8` | 声卡音频注入 |
+| **音频** | 板载声卡 (`alcid=82`) / HDMI / 蓝牙音频 | 蓝牙 A2DP / 数字音频正常 |
 
 ---
 
