@@ -1,0 +1,12 @@
+# macOS metadata
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# OpenCore logs & temporary backups
+opencore-*.txt
+*.bak
+*.orig
+EFI/APPLE/
