@@ -12,6 +12,27 @@
 
 ---
 
+## 实机截图
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/about.png" alt="关于本机 - macOS Tahoe 26.7.4" />
+      <br /><sub>关于本机（macOS Tahoe 26.7.4 / Iris Plus 655）</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/wifi.png" alt="原生 Wi-Fi 6" />
+      <br /><sub>原生 Wi-Fi 6（AirportItlwm 2.4.0，已连接）</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/bluetooth.png" alt="蓝牙与音频输出" />
+      <br /><sub>蓝牙与 A2DP 音频（Eric-BlueToolFixup 2.8.1）</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 硬件配置（实测环境）
 
 | 部件 | 型号 / 规格 | 驱动状态 |
