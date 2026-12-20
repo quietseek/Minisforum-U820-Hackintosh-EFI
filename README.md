@@ -94,6 +94,36 @@
 
 ---
 
+## BIOS 推荐设置
+
+开机按 **`Del`** 进入 Minisforum U820 的 AMI BIOS（开机按 **`F7`** 可调出一次性启动菜单，方便测试 U 盘或在双系统间快速切换）。请按以下表格核对关键选项（不同 BIOS 版本菜单位置可能略有差异，未找到的选项保持默认即可）：
+
+### 必须关闭（Disable）
+
+| 选项 | 推荐值 | 说明 |
+| --- | --- | --- |
+| **Secure Boot（安全启动）** | `Disabled` | OpenCore 引导必需关闭 |
+| **Fast Boot（快速启动）** | `Disabled` | 避免跳过部分硬件初始化导致 macOS 启动异常 |
+| **CSM Support（兼容支持模块）** | `Disabled` | 纯 UEFI 模式引导 |
+| **CFG Lock** | `Disabled`（如可见） | 本 EFI 已开启 `AppleXcpmCfgLock = true` 兜底，若 BIOS 无此项可忽略 |
+| **Intel SGX** | `Disabled`（如可见） | macOS 不支持 SGX |
+| **Wake on LAN（网络唤醒）** | `Disabled` | 防止睡眠异常唤醒 |
+
+### 必须开启 / 指定值（Enable / Set）
+
+| 选项 | 推荐值 | 说明 |
+| --- | --- | --- |
+| **SATA Mode Selection** | `AHCI` | macOS 识别 SATA 固态硬盘必需 |
+| **DVMT Pre-Allocated（显存预分配）** | `64M`（推荐）或更大 | Iris Plus 655 核显驱动关键项（本 EFI 未硬写 `framebuffer-stolenmem`） |
+| **DVMT Total Gfx Mem** | `MAX` | 允许核显动态分配最大显存（实测显示 1536 MB） |
+| **XHCI Hand-off** | `Enabled` | 确保 USB 3.x 及板载 Intel 蓝牙正常移交给 macOS |
+| **Above 4G Decoding** | `Enabled`（如可见） | PCIe 设备地址空间映射推荐开启 |
+| **VT-x / Intel Virtualization Technology** | `Enabled` | 支持虚拟化（Docker / 虚拟机） |
+| **VT-d** | `Enabled` 或 `Disabled` 均可 | 本 EFI 已开启 `DisableIoMapper = true`，保持开启不影响 Windows WSL2 / 虚拟机 |
+| **OS Type / Boot Option** | `UEFI Only` | 优先选择 macOS 所在硬盘的 OpenCore 启动项 |
+
+---
+
 ## 安装与使用指南
 
 1. **下载仓库**并准备一个 FAT32 格式的测试 U 盘（强烈建议先用 U 盘验证，再复制到内置硬盘 ESP 分区）。
